@@ -249,16 +249,20 @@ module.exports._calcSummedAttack = function (displayAttack, prof) {
     return summedAttack * 10;
 };
 
+// Apply post-attenuation multipliers: 与ダメUP then 属性耐性 (Wiki: 減衰後 × 与ダメUP, then × (1-耐性)).
+function applyPostAttenuationMultipliers(damage, damageUP, enemyResistance) {
+    damage *= Math.max(1.0, 1.0 + damageUP);
+    damage *= Math.max(0.0, Math.min(1.0, 1.0 - enemyResistance));
+    return damage;
+}
+
 module.exports.calcDamage = function (summedAttack, totalSkillCoeff, criticalRatio, enemyDefense, defenseDebuff, enemyResistance, additionalDamage, damageUP, limitValues) {
-    // Damage calculation
+    // 1) Base damage and attenuation (閾値超過分の通過率で減衰)
     var def = module.exports.calcDefenseDebuff(enemyDefense, defenseDebuff);
     var damage = Math.ceil(summedAttack / def) * totalSkillCoeff * criticalRatio;
     var overedDamage = 0;
 
     for (const [limitValue, limitRatio] of limitValues) {
-        // Damage cap calculation
-
-        // Subtract only by the extent exceeding the attenuation line
         if (damage > limitValue) {
             overedDamage += limitRatio * (damage - limitValue);
             damage = limitValue;
@@ -267,42 +271,32 @@ module.exports.calcDamage = function (summedAttack, totalSkillCoeff, criticalRat
 
     var res = damage + overedDamage;
 
-    // additionalDamage: "echo/bonus damage" multiplier (追撃など). Applied after attenuation in this implementation.
+    // 2) Post-attenuation: 与ダメージ上昇(乗算枠・追撃等) → 与ダメUP → 属性耐性 (Wiki: (減衰後×与ダメUP)+上昇と等価になるよう乗算で適用)
     res *= Math.max(1.0, 1.0 + additionalDamage);
-    // damageUP: final damage amplification (与ダメUP). Applied after attenuation in this implementation.
-    res *= Math.max(1.0, 1.0 + damageUP);
-    res *= Math.max(0.0, Math.min(1.0, 1.0 - enemyResistance));
-
-    return res;
+    return applyPostAttenuationMultipliers(res, damageUP, enemyResistance);
 };
 
 module.exports.calcOugiDamage = function (summedAttack, totalSkillCoeff, criticalRatio, enemyDefense, defenseDebuff, enemyResistance, ougiRatio, ougiDamageUP, damageUP, ougiFixedDamage, ougiBonusPlainDamage, limitValues) {
-    // Damage calculation
+    // 1) Base ougi damage and attenuation
     var def = module.exports.calcDefenseDebuff(enemyDefense, defenseDebuff);
     var damage = (1.0 + ougiDamageUP) * ougiRatio * Math.ceil(summedAttack / def) * totalSkillCoeff * criticalRatio;
     damage += ougiFixedDamage * criticalRatio;
     var overedDamage = 0.0;
 
     for (const [limitValue, limitRatio] of limitValues) {
-        // Damage cap calculation
-
-        // Subtract only by the extent exceeding the attenuation line
         if (damage > limitValue) {
             overedDamage += limitRatio * (damage - limitValue);
             damage = limitValue;
         }
     }
 
-    // The final damage becomes the correction amount + the minimum attenuation line
     damage = damage + overedDamage;
 
-    // Damage raised
-    damage *= Math.max(1.0, 1.0 + damageUP);
-    damage *= Math.max(0.0, Math.min(1.0, 1.0 - enemyResistance));
+    // 2) Post-attenuation: 与ダメUP → 属性耐性 → 奥義固定加算 (Wiki: (減衰後+与ダメ上昇)×与ダメUP + 固定と等価)
+    damage = applyPostAttenuationMultipliers(damage, damageUP, enemyResistance);
     damage += ougiBonusPlainDamage;
 
     return damage;
-
 };
 
 function calcOugiFixedDamage(key) {

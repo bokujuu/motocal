@@ -72,6 +72,23 @@ describe('#calcDamage (attenuation pass-through rates)', () => {
         const damage = calcDamage(3010000, 1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0, limitValues);
         expect(damage).toBe(300800);
     });
+    // Interval boundaries: 0-300k 100%, 300-400k 80%, 400-500k 60%, 500-600k 5%, 600k+ 1%
+    test('normalDamage: 400k base → 300k + 0.80*100k = 380k (300-400k band 80%)', () => {
+        const damage = calcDamage(4000000, 1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0, limitValues);
+        expect(damage).toBe(380000);
+    });
+    test('normalDamage: 401k base → 300k + 0.60*1k + 80k = 380600 (60% in 400-500k band, then 80% of 400k-300k)', () => {
+        const damage = calcDamage(4010000, 1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0, limitValues);
+        expect(damage).toBe(380600);
+    });
+    test('normalDamage: 500k base → 300k + 80k + 60k = 440k (300-400k 80%, 400-500k 60%)', () => {
+        const damage = calcDamage(5000000, 1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0, limitValues);
+        expect(damage).toBe(440000);
+    });
+    test('normalDamage: 501k base → 440k + 0.05*1k = 440050 (5% band for 1k over 500k)', () => {
+        const damage = calcDamage(5010000, 1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0, limitValues);
+        expect(damage).toBe(440050);
+    });
 });
 
 describe('#_calcSummedAttack (rounding for airship/crew)', () => {
