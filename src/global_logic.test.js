@@ -1,6 +1,7 @@
 const {
     getTypeBonus,
     calcDefenseDebuff,
+    calcDamage,
     calcLBHaisuiValue,
     calcLBKonshinValue,
     isDarkOpus,
@@ -8,7 +9,9 @@ const {
     sum,
     filterCombinations,
     _initLimitValues,
+    _calcSummedAttack,
 } = require('./global_logic.js');
+const {BASE_LIMIT_VALUES} = require('./global_const.js');
 
 describe('#getTypeBonus', () => {
     test('when self element and enemy element is not set, type bonus is 1', () => {
@@ -41,6 +44,62 @@ describe('#calcDefenseDebuff', () => {
     });
 });
 
+describe('#calcDamage (attenuation pass-through rates)', () => {
+    const def = 10.0;
+    const limitValues = BASE_LIMIT_VALUES.normalDamage;
+
+    test('normalDamage: pass-through rates are applied per threshold', () => {
+        const damage = calcDamage(
+            10000000, // summedAttack
+            1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0,
+            limitValues,
+        );
+        // base: ceil(10,000,000 / 10) = 1,000,000
+        // >600k: +0.01*(400k)=4k, clamp to 600k
+        // >500k: +0.05*(100k)=5k, clamp to 500k
+        // >400k: +0.60*(100k)=60k, clamp to 400k
+        // >300k: +0.80*(100k)=80k, clamp to 300k
+        // total = 300k + 149k = 449k
+        expect(damage).toBe(449000);
+    });
+
+    // Document interval boundaries (0-300k: 100%, 300-400k: 80%, 400-500k: 60%, 500-600k: 5%, 600k+: 1%)
+    test('normalDamage: at 300k base damage, result is 300k (no excess over first threshold)', () => {
+        const damage = calcDamage(3000000, 1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0, limitValues);
+        expect(damage).toBe(300000);
+    });
+    test('normalDamage: 301k base → 300k + 0.80*1k = 300800 (80% pass-through in 300-400k band)', () => {
+        const damage = calcDamage(3010000, 1.0, 1.0, def, 0.0, 0.0, 0.0, 0.0, limitValues);
+        expect(damage).toBe(300800);
+    });
+});
+
+describe('#_calcSummedAttack (rounding for airship/crew)', () => {
+    test('ceil steps are applied in the specified order', () => {
+        const prof = {airshipBoost: 10, crewBoost: 10};
+        expect(_calcSummedAttack(12345, prof)).toBe(14950);
+    });
+
+    test('missing boosts behave as 0%', () => {
+        expect(_calcSummedAttack(12345, {})).toBe(12350);
+        expect(_calcSummedAttack(12345, undefined)).toBe(12350);
+    });
+});
+
+describe('#_initLimitValues', () => {
+    test('returns same thresholds when limitUp is 1.0', () => {
+        const base = BASE_LIMIT_VALUES.normalDamage;
+        const result = _initLimitValues(1.0, base);
+        expect(result).toEqual(base);
+    });
+
+    test('scales thresholds by limitUp, keeps pass-through rates unchanged', () => {
+        const base = [[600000, 0.01], [300000, 0.80]];
+        const result = _initLimitValues(1.2, base);
+        expect(result[0]).toEqual([720000, 0.01]);
+        expect(result[1]).toEqual([360000, 0.80]);
+    });
+});
 
 describe('#calcLBHaisui', () => {
     const haisui = calcLBHaisuiValue;

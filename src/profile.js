@@ -200,6 +200,8 @@ var Profile = CreateClass({
             enemyDefense: 10.0,
             defenseDebuff: 0.0,
             enemyResistance: 0.0,
+            airshipBoost: 0.0,
+            crewBoost: 0.0,
             job: "none",
             sex: "female",
             element: "fire",
@@ -1038,6 +1040,32 @@ var Profile = CreateClass({
                                              onBlur={this.handleOnBlur} onChange={this.handleEvent.bind(this, "enemyResistance")}/> 
                                             <InputGroup.Addon>%</InputGroup.Addon>
                             </InputGroup></td>
+                        </tr>
+                    </TextWithTooltip>
+
+                    <TextWithTooltip tooltip={intl.translate("騎空艇効果説明", locale)} id={"tooltip-airship-boost-detail"}>
+                        <tr>
+                            <th className="bg-primary">{intl.translate("騎空艇効果", locale)}</th>
+                            <td>
+                                <InputGroup>
+                                    <FormControl type="number" min="0" step="1" max="100" value={this.state.airshipBoost}
+                                                 onBlur={this.handleOnBlur} onChange={this.handleEvent.bind(this, "airshipBoost")}/>
+                                    <InputGroup.Addon>%</InputGroup.Addon>
+                                </InputGroup>
+                            </td>
+                        </tr>
+                    </TextWithTooltip>
+
+                    <TextWithTooltip tooltip={intl.translate("騎空団サポート説明", locale)} id={"tooltip-crew-boost-detail"}>
+                        <tr>
+                            <th className="bg-primary">{intl.translate("騎空団サポート", locale)}</th>
+                            <td>
+                                <InputGroup>
+                                    <FormControl type="number" min="0" step="1" max="100" value={this.state.crewBoost}
+                                                 onBlur={this.handleOnBlur} onChange={this.handleEvent.bind(this, "crewBoost")}/>
+                                    <InputGroup.Addon>%</InputGroup.Addon>
+                                </InputGroup>
+                            </td>
                         </tr>
                     </TextWithTooltip>
 

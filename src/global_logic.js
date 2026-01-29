@@ -239,6 +239,16 @@ module.exports.calcDefenseDebuff = function (defense, debuff) {
     return Math.max(1, defense * (1 - debuff * 0.01));
 };
 
+// For tests: displayAttack rounding + unique buffs (airship/crew) rounding
+module.exports._calcSummedAttack = function (displayAttack, prof) {
+    let summedAttack = Math.ceil(displayAttack / 10);
+    const airshipBoost = (prof && prof.airshipBoost != undefined) ? (parseFloat(prof.airshipBoost) * 0.01) : 0.0;
+    const crewBoost = (prof && prof.crewBoost != undefined) ? (parseFloat(prof.crewBoost) * 0.01) : 0.0;
+    summedAttack = Math.ceil(summedAttack * (1.0 + airshipBoost));
+    summedAttack = Math.ceil(summedAttack * (1.0 + crewBoost));
+    return summedAttack * 10;
+};
+
 module.exports.calcDamage = function (summedAttack, totalSkillCoeff, criticalRatio, enemyDefense, defenseDebuff, enemyResistance, additionalDamage, damageUP, limitValues) {
     // Damage calculation
     var def = module.exports.calcDefenseDebuff(enemyDefense, defenseDebuff);
@@ -257,8 +267,9 @@ module.exports.calcDamage = function (summedAttack, totalSkillCoeff, criticalRat
 
     var res = damage + overedDamage;
 
+    // additionalDamage: "echo/bonus damage" multiplier (追撃など). Applied after attenuation in this implementation.
     res *= Math.max(1.0, 1.0 + additionalDamage);
-    // "Granted Damage Increase" is a correction after attenuation
+    // damageUP: final damage amplification (与ダメUP). Applied after attenuation in this implementation.
     res *= Math.max(1.0, 1.0 + damageUP);
     res *= Math.max(0.0, Math.min(1.0, 1.0 - enemyResistance));
 
@@ -504,11 +515,9 @@ module.exports.calcBasedOneSummon = function (summonind, prof, buff, totals) {
             var totalHP = displayHP * hpCoeff;
         }
 
-        let summedAttack = Math.ceil(displayAttack / 10);
-        // TODO: Add Airship Effect and Crew Skill here.
-        //summedAttack = Math.ceil(summedAttack * (1.0 + Airship Effect));
-        //summedAttack = Math.ceil(summedAttack * (1.0 + Crew Skill));
-        summedAttack *= 10;
+        // Display ATK adjustment:
+        // ceil(displayAttack/10) -> ceil(* (1 + airship)) -> ceil(* (1 + crew)) -> *10
+        let summedAttack = module.exports._calcSummedAttack(displayAttack, prof);
 
         if (totals[key]["remainHP"] == 0) {
             totals[key]["remainHP"] = 1.0 / parseFloat(totalHP);
@@ -683,8 +692,8 @@ module.exports.calcBasedOneSummon = function (summonind, prof, buff, totals) {
         var daRate = Math.min(1.0, Math.floor(totalDA * 100) / 100);
         var expectedAttack = 3.0 * taRate + (1.0 - taRate) * (2.0 * daRate + (1.0 - daRate));
 
-        // damageUP is 与ダメージ上昇(e.g. seraphic weapons)
-        // The final damage will be boosted by the this.
+        // damageUP: final damage amplification (与ダメUP).
+        // Note: This variable name is historical and can be confusing; keep behavior as-is.
         let damageUP = 0;
         let damageUPOnlyNormalDamage = totals[key]["charaUniqueDamageUP"];
         if (totals[key]["typeBonus"] == 1.5) {
@@ -907,7 +916,6 @@ module.exports.calcBasedOneSummon = function (summonind, prof, buff, totals) {
                 type: "other",
             };
         }
-        console.log(totalSummon["supplementalDamage"])
         if (totalSummon["supplementalDamage"] > 0) {
             let value = totalSummon["supplementalDamage"];
             supplementalDamageArray["召喚石"] = {

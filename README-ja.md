@@ -112,5 +112,12 @@ $ python3 ./scripts/arm_data_converter.py
 - txt_source/charaImageURLList.txt内に記載されている画像データをwikiから持ってきます. (Python 3.7 以降が必要)
 - これら2つの画像ダウンロードスクリプトは、あくまで「最新のもの」だけをダウンロードする内容になっております。
 
+#### data_updater（全自動更新）
+- **scripts/data_updater/**: GBFALを一次ソース、突合できない場合はWikiフォールバックで画像を取得。GBFAL停止時は temp/cache/ のキャッシュを使用。
+- 実行: リポジトリルートで `python scripts/data_updater/update_all.py`
+- オプション: `--limit-arm N` / `--limit-chara N` で画像DL件数を制限（テスト用）、`--workers N` で並列数。
+- 出力: armData.json / charaData.json の imageURL 形式を維持しつつ、imgs/ と charaimgs/ に画像をDL。レポートは temp/reports/update_YYYYMMDD_HHMM.md（JST）。
+- スキーマ基準: docs/data_updater_schema.md を参照。
+
 ## LICENSE
 MIT

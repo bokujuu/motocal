@@ -176,6 +176,10 @@ var Root = CreateClass({
         // デバフ量の初期値を設定(編成データの互換性対応)
         if (typeof newData.profile.defenseDebuff === 'undefined')
             newData.profile.defenseDebuff = 0;
+        if (typeof newData.profile.airshipBoost === 'undefined')
+            newData.profile.airshipBoost = 0.0;
+        if (typeof newData.profile.crewBoost === 'undefined')
+            newData.profile.crewBoost = 0.0;
 
         // Rootが持つデータを更新
         this.setState({armNum: newData.armNum});

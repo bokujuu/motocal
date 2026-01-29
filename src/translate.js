@@ -582,6 +582,26 @@ var multiLangData = {
         "ja": "敵の非有利属性時に生じる耐性を設定します。古戦場HELL(20%)、犬EX+(50%)など。",
         "zh": "Enemy's damage reduction for elements they are not weak to. Unite and Fight's NIGHTMARE(25%), EX+(50%) and likes-",
     },
+    "騎空艇効果": {
+        "en": "Airship Effect",
+        "ja": "騎空艇効果",
+        "zh": "Airship Effect",
+    },
+    "騎空艇効果説明": {
+        "en": "Unique ATK bonus from airship facilities (e.g. 10%).",
+        "ja": "騎空艇施設などによる攻撃力上昇（別枠）。例: 10%なら10を入力。",
+        "zh": "Unique ATK bonus from airship facilities (e.g. 10%).",
+    },
+    "騎空団サポート": {
+        "en": "Crew Support",
+        "ja": "騎空団サポート",
+        "zh": "Crew Support",
+    },
+    "騎空団サポート説明": {
+        "en": "Unique ATK bonus from crew skills/support (e.g. 10%).",
+        "ja": "騎空団サポート（炉など）による攻撃力上昇（別枠）。例: 10%なら10を入力。",
+        "zh": "Unique ATK bonus from crew skills/support (e.g. 10%).",
+    },
     "ジータさん基礎DA率説明": {
         "en": "Input base double attack ratio of player.\nIt will be automatically changed when \"Job\" is changed.",
         "ja": "ジータさんの基礎DA率を設定します。\nジョブを変更すると自動的に切り替わります。",

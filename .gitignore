@@ -76,6 +76,18 @@ typings/
 # Serverless directories
 .serverless
 
+# Data updater cache and reports
+temp/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Cursor
+.cursor/
+
 Jetbrains directories
 .idea/
 .vscode/launch.json

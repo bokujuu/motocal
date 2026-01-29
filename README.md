@@ -131,5 +131,12 @@ Please execute in the order of.
 - Help on script options can be learn via npm run download:help
 - Updates on images can be fetch by rerunning script.
 
+#### data_updater (full auto update)
+- **scripts/data_updater/**: Fetches images from GBFAL first; falls back to wiki when ID/name cannot be matched. Uses temp/cache/ when GBFAL is down.
+- Run from repo root: `python scripts/data_updater/update_all.py`
+- Options: `--limit-arm N` / `--limit-chara N` to cap image downloads (for testing), `--workers N` for parallelism.
+- Output: Keeps armData.json/charaData.json imageURL format; downloads into imgs/ and charaimgs/. Report: temp/reports/update_YYYYMMDD_HHMM.md (JST).
+- Schema reference: docs/data_updater_schema.md.
+
 ## LICENSE
 MIT

@@ -3,6 +3,9 @@ var {Label, Nav, NavItem, Navbar, NavDropdown, MenuItem, Collapse, Thumbnail, Co
 var CreateClass = require('create-react-class');
 var GlobalConst = require('./global_const.js');
 var _ua = GlobalConst._ua;
+
+/** Fallback image URL when weapon/chara image fails to load */
+var IMAGE_FALLBACK_URL = "./otherImages/imgError.png";
 var selector = GlobalConst.selector;
 var elementTypes = GlobalConst.elementTypes;
 var sishoSufix = GlobalConst.sishoSufix;
@@ -228,7 +231,7 @@ var RegisteredChara = CreateClass({
                 <Image rounded onClick={clickedTemplate} id={key}
                        src={val.imageURL} alt={key} onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = "./otherImages/imgError.png"
+                    e.target.src = IMAGE_FALLBACK_URL
                 }}/>
             </div>;
 
@@ -498,7 +501,7 @@ var RegisteredArm = CreateClass({
                                                 <Image rounded onClick={clickedTemplate} id={key}
                                                        src={armData[key].imageURL} alt={key} onError={(e) => {
                                                     e.target.onerror = null;
-                                                    e.target.src = "./otherImages/imgError.png"
+                                                    e.target.src = IMAGE_FALLBACK_URL;
                                                 }}/>
                                             </div>
                                         );
@@ -617,7 +620,7 @@ var RegisteredArm = CreateClass({
                                                 <Image rounded style={{"width": "100%"}} onClick={clickedTemplate}
                                                        id={key} src={armData[key].imageURL} alt={key} onError={(e) => {
                                                     e.target.onerror = null;
-                                                    e.target.src = "./otherImages/imgError.png"
+                                                    e.target.src = IMAGE_FALLBACK_URL;
                                                 }}/>
                                             </div>
                                         );

@@ -39,7 +39,7 @@ function calcSupplementalDamage(
 }
 
 function collectSkillInfo(damageArray, {remainHP = 1.0}={}) {
-    const isAvailable = ([key, val]) =>
+    const isAvailable = ([, val]) =>
         !((val.type == "hp_based") && (remainHP < val.threshold)) &&
         !(val.type != "on_ougi" && val.damage == 0);
     const xs = Object.entries(damageArray)
@@ -48,7 +48,7 @@ function collectSkillInfo(damageArray, {remainHP = 1.0}={}) {
     return {
         headers: xs.map(([key, val]) => [key, val.type, val.extraValue]),
         values: xs.map(([key, val]) => [key, val.type != "on_ougi" ? val.damage : val.ougiDamage]),
-        total: xs.reduce((total, [key,val]) => total + (val.type != "on_ougi" ? val.damage : val.ougiDamage), 0),
+        total: xs.reduce((total, [, val]) => total + (val.type != "on_ougi" ? val.damage : val.ougiDamage), 0),
     };
 }
 

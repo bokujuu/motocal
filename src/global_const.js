@@ -85,8 +85,12 @@ module.exports._ua = (function () {
 })();
 
 module.exports.BASE_LIMIT_VALUES = {
+    // Note: the second value is NOT "reduction rate".
+    // It is the pass-through rate (閾値超過分の通過率 / 反映率) applied to the amount exceeding each threshold.
+    // Interval (normalDamage): 0-30万 100%, 30-40万 80%, 40-50万 60%, 50-60万 5%, 60万- 1%.
     normalDamage: [[600000, 0.01], [500000, 0.05], [400000, 0.60], [300000, 0.80]],
     shivaNormalDamage: [[1500000, 0.01], [1300000, 0.05], [1200000, 0.30], [1000000, 0.60]],
+    // Interval correspondence (ougiDamage): 0-150万 100%, 150-170万 60%, 170-180万 30%, 180-250万 5%, 250万- 1%.
     ougiDamage: [[2500000, 0.01], [1800000, 0.05], [1700000, 0.30], [1500000, 0.60]],
 };
 
